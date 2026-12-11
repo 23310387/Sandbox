@@ -83,7 +83,7 @@ PIN_SENSOR = 18
 _[Insertar imagen del diagrama o foto del montaje]_
 
 ```
-![Diagrama de conexiones](imagenes/conexiones.png)
+![Diagrama de conexiones]
 ```
 
 ---
@@ -102,18 +102,23 @@ _[Insertar imagen del diagrama o foto del montaje]_
 ---
 
 ## 5. Cálculo de Kt (constante de torque)
+5.1 Método con hoja de datos
 
-### 5.1 Método con hoja de datos
+Con los datos de bloqueo del motor (torque y corriente con el rotor detenido), la constante de torque se aproxima como:
 
-```
 Kt ≈ τ_bloqueo / I_bloqueo
-```
 
-| Dato (hoja de datos del motor) | Valor |
-|--------------------------------|-------|
-| Torque de bloqueo τ_bloqueo | _[N·m]_ |
-| Corriente de bloqueo I_bloqueo | _[A]_ |
-| **Kt (hoja de datos)** | _[N·m/A]_ |
+Conversión de unidades: la hoja de datos da el torque en kg·cm, por lo que se convierte a N·m (1 kg·cm = 0.0980665 N·m):
+
+τ_bloqueo = 5.2 kg·cm × 0.0980665 = 0.5099 N·m
+
+Cálculo de Kt:
+
+Kt ≈ τ_bloqueo / I_bloqueo = 5.2 kg·cm / 2.2 A = 0.5099 N·m / 2.2 A = 0.2317 N·m/A
+Dato (hoja de datos del motor)	Valor
+Torque de bloqueo τ_bloqueo	5.2 kg·cm = 0.5099 N·m
+Corriente de bloqueo I_bloqueo	2.2 A
+Kt (hoja de datos)	0.2317 N·m/A
 
 ### 5.2 Método experimental
 
