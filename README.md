@@ -201,7 +201,7 @@ Esto confirma la relación del proyecto: **al aumentar la corriente, aumenta el 
 
 ### 7.2 Clase 2: torque objetivo vs. torque estimado
 
-![Torque objetivo vs torque estimado](imagenes/clase2_objetivo_vs_estimado.jpeg)
+<img width="1600" height="253" alt="image" src="https://github.com/user-attachments/assets/9c369fe2-c403-4783-84ac-6134cac40a07" />
 
 - **Línea azul:** torque objetivo (N·m).
 - **Línea roja:** torque estimado (N·m).
