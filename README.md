@@ -1,0 +1,234 @@
+# Estimación y control de torque de un motor de CD con ESP32
+
+> **Proyecto del 3er parcial** ·
+> Equipo: Lomas Pérez Santiago y Covarrubias Sánchez Estefhany Betzabe
+>  · Materia: Microrobotica · CETI · 
+
+---
+
+## 1. Descripción del proyecto
+
+En un motor de corriente directa (CD) el **torque es proporcional a la corriente** que circula por la armadura:
+
+```
+τ = Kt · I
+```
+
+donde:
+
+| Símbolo | Significado | Unidades |
+|---------|-------------|----------|
+| τ | Torque entregado por el eje | N·m |
+| Kt | Constante de torque del motor | N·m/A |
+| I | Corriente del motor | A |
+
+Gracias a esta relación es posible **estimar el torque sin un sensor de torque**: basta medir la corriente. Este proyecto hace dos cosas:
+
+1. **Medición y calibración:** calibrar un sensor de corriente (ACS712-05B), obtener la constante Kt del motor y graficar corriente y torque estimado en tiempo real.
+2. **Control de torque:** implementar un lazo de control **PI de corriente** en un ESP32. El usuario indica un *torque objetivo*, el ESP32 lo convierte a *corriente objetivo* (`I = τ / Kt`) y ajusta el PWM del puente H para mantenerla, incluso si el eje es frenado con la mano o una carga.
+
+---
+
+## 2. Materiales y hardware
+
+| Componente | Función |
+|------------|---------|
+| ESP32 (MicroPython) | Microcontrolador: lee sensores, ejecuta el control y genera el PWM |
+| Driver de motor BTS7960 (IBT-2), puente H | Maneja la potencia del motor en ambos sentidos |
+| Motor de CD con encoder | Actuador; el encoder entrega posición/velocidad |
+| Sensor de corriente ACS712-05B | Mide la corriente del motor (±5 A, 185 mV/A) |
+| Sensor infrarrojo | Detecta la posición de inicio (home) |
+| Fuente de alimentación para el motor | Alimentación de potencia del puente H |
+| Brazo + masa conocida | Para el cálculo experimental de Kt |
+
+---
+
+## 3. Conexiones
+
+### 3.1 Tabla de pines del ESP32
+
+| Constante en el código | GPIO | Conectado a | Descripción |
+|------------------------|------|-------------|-------------|
+| `PIN_RPWM` | 25 | BTS7960 – RPWM | PWM de giro en un sentido |
+| `PIN_LPWM` | 26 | BTS7960 – LPWM | PWM de giro en el sentido contrario |
+| `PIN_R_EN` | 27 | BTS7960 – R_EN | Habilitación del lado derecho |
+| `PIN_L_EN` | 14 | BTS7960 – L_EN | Habilitación del lado izquierdo |
+| `PIN_ENC_A` | 32 | Encoder – canal A | Señal de cuadratura A |
+| `PIN_ENC_B` | 33 | Encoder – canal B | Señal de cuadratura B |
+| `PIN_ACS` | 34 | ACS712 – OUT | Salida analógica del sensor de corriente |
+| `PIN_SENSOR` | 18 | Sensor infrarrojo | Sensor de inicio (home) |
+
+```python
+PIN_RPWM = 25
+PIN_LPWM = 26
+PIN_R_EN = 27
+PIN_L_EN = 14
+
+PIN_ENC_A = 32
+PIN_ENC_B = 33
+PIN_ACS = 34
+PIN_SENSOR = 18
+```
+
+### 3.2 Notas de cableado
+
+- **Puente H:** `RPWM`/`LPWM` reciben el PWM; `R_EN`/`L_EN` se ponen en alto para habilitar el driver.
+- **ACS712 en serie con el motor:** la corriente del motor debe pasar por las terminales del sensor para poder medirla.
+- **Nivel de voltaje del ADC:** el ACS712 se alimenta a 5 V y su salida llega hasta ~5 V, pero el ADC del ESP32 solo tolera **3.3 V**. Se debe usar un **divisor de voltaje** en la salida del sensor (_[indicar valores de resistencias usados]_) y compensarlo en el cálculo.
+- **GPIO 34** es solo entrada y pertenece al ADC1, por lo que funciona correctamente aun con WiFi apagado.
+- **Tierras comunes:** ESP32, driver y sensores deben compartir GND.
+
+### 3.3 Diagrama de conexión
+
+_[Insertar imagen del diagrama o foto del montaje]_
+
+```
+![Diagrama de conexiones](imagenes/conexiones.png)
+```
+
+---
+
+## 4. Calibración del sensor de corriente (ACS712-05B)
+
+### Resultados de calibración
+
+| Parámetro | Valor |
+|-----------|-------|
+| Offset (mV) | _[valor]_ |
+| Sensibilidad (mV/A) | 185 |
+| Ruido (± A) antes del filtro | _[valor]_ |
+| Ruido (± A) después del filtro | _[valor]_ |
+
+---
+
+## 5. Cálculo de Kt (constante de torque)
+
+### 5.1 Método con hoja de datos
+
+```
+Kt ≈ τ_bloqueo / I_bloqueo
+```
+
+| Dato (hoja de datos del motor) | Valor |
+|--------------------------------|-------|
+| Torque de bloqueo τ_bloqueo | _[N·m]_ |
+| Corriente de bloqueo I_bloqueo | _[A]_ |
+| **Kt (hoja de datos)** | _[N·m/A]_ |
+
+### 5.2 Método experimental
+
+Se cuelga una masa conocida `m` de un brazo de radio `r` acoplado al eje. El torque necesario para sostenerla es:
+
+```
+τ = m · g · r        (g = 9.81 m/s²)
+```
+
+Se mide la corriente `I` que el motor necesita para mantener la masa en equilibrio y se calcula `Kt = τ / I`. Se repite con varias masas para obtener un valor más confiable.
+
+| Prueba | Masa m (kg) | Radio r (m) | Torque τ = m·g·r (N·m) | Corriente I (A) | Kt = τ/I (N·m/A) |
+|:------:|:-----------:|:-----------:|:----------------------:|:---------------:|:----------------:|
+| 1 | _[ ]_ | _[ ]_ | _[ ]_ | _[ ]_ | _[ ]_ |
+| 2 | _[ ]_ | _[ ]_ | _[ ]_ | _[ ]_ | _[ ]_ |
+| 3 | _[ ]_ | _[ ]_ | _[ ]_ | _[ ]_ | _[ ]_ |
+| 4 | _[ ]_ | _[ ]_ | _[ ]_ | _[ ]_ | _[ ]_ |
+
+| Resultado | Valor |
+|-----------|-------|
+| **Kt experimental (promedio)** | _[N·m/A]_ |
+| Kt de la hoja de datos | _[N·m/A]_ |
+| Diferencia porcentual | _[%]_ |
+
+**Kt utilizado en el código:** `KT = _[valor]_` N·m/A
+
+> Posibles fuentes de diferencia: fricción interna del motor, pérdidas en el reductor, corriente en vacío, precisión del sensor y medición del radio del brazo.
+
+### 5.3 Torque estimado
+
+Con Kt ya calculado, el torque se estima directamente de la corriente filtrada:
+
+```python
+torque_est = KT * corriente
+```
+
+---
+
+## 6. Explicación del control de torque
+
+### 6.1 Idea general
+
+Como `τ = Kt · I`, **controlar el torque equivale a controlar la corriente**. El usuario introduce un torque objetivo y el sistema lo convierte a corriente objetivo:
+
+```
+I_objetivo = τ_objetivo / Kt
+```
+
+Un controlador **PI** compara la corriente objetivo con la corriente medida y ajusta el ciclo de trabajo del PWM del puente H para eliminar el error.
+
+### 6.2 Diagrama de bloques
+
+```
+                 ┌───────────┐   I_obj   ┌────┐  PWM  ┌────────┐   ┌───────┐
+ τ_objetivo ───► │ ÷ Kt      │ ────────► │ PI │ ────► │ BTS7960│──►│ Motor │──► τ
+                 └───────────┘      ▲    └────┘       └────────┘   └───┬───┘
+                                    │ (−)                              │ I
+                                    │        ┌──────────────┐          │
+                                    └─────── │ ACS712 + filtro│ ◄──────┘
+                                             └──────────────┘
+```
+
+
+
+## 7. Resultados y gráficas
+
+
+
+| Métrica | Valor |
+|---------|-------|
+| Torque objetivo de prueba | _[N·m]_ |
+| Error en estado estable | _[%]_ |
+| Tiempo de establecimiento | _[s]_ |
+| Comportamiento al frenar el eje | _[descripción]_ |
+
+---
+
+## 8. Video de la demostración
+
+🎥 _[Enlace al video en Google Drive / YouTube]_
+
+
+
+## 9. Estructura del repositorio
+
+```
+3er-parcial/
+├── README.md
+├── main.py                  # programa principal (calibración + control PI)
+├── imagenes/
+│   ├── conexiones.png
+│   ├── clase1_corriente_torque.png
+│   └── clase2_objetivo_vs_estimado.png
+└── datos/                   # (opcional) datos de calibración y Kt
+```
+
+
+## 10. Cómo ejecutar
+
+1. Conectar el hardware según la sección 3.
+2. Cargar `main.py` al ESP32 con MicroPython (MicroPico / Thonny / mpremote).
+3. Con el motor detenido, esperar a que termine la calibración del offset del sensor.
+4. Abrir **Teleplot** en VS Code y seleccionar el puerto serie del ESP32.
+5. Enviar el torque objetivo por el puerto serie y observar las gráficas.
+6. Frenar el eje con la mano o con una carga para comprobar que el torque se mantiene.
+
+
+## 11. Conclusiones
+
+- _[El torque puede estimarse a partir de la corriente gracias a la relación τ = Kt·I.]_
+- _[Kt obtenido vs. hoja de datos y a qué se debe la diferencia.]_
+- _[Desempeño del control PI y limitaciones observadas.]_
+
+
+## 12. Referencias
+
+- Hoja de datos del ACS712: https://www.allegromicro.com/-/media/files/datasheets/acs712-datasheet.pdf
+- Teleplot para VS Code: https://marketplace.visualstudio.com/items?itemName=alexnesnes.teleplot
