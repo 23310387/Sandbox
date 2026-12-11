@@ -197,6 +197,36 @@ Con el motor girando libre, la corriente se mantiene muy baja (cercana a 0.05 A)
 Esto confirma la relación del proyecto: al aumentar la corriente, aumenta el torque. La curva roja tiene la misma forma que la azul, escalada por $K_t$.
 ---
 
+Esto confirma la relación del proyecto: **al aumentar la corriente, aumenta el torque**. La curva roja tiene la misma forma que la azul, escalada por $K_t$.
+
+### 7.2 Clase 2: torque objetivo vs. torque estimado
+
+![Torque objetivo vs torque estimado](imagenes/clase2_objetivo_vs_estimado.jpeg)
+
+- **Línea azul:** torque objetivo (N·m).
+- **Línea roja:** torque estimado (N·m).
+
+La prueba se realizó con un torque objetivo de **0.1 N·m**. Análisis por tramos (el eje X son muestras):
+
+| Muestras | Etapa | Qué ocurre |
+|:--------:|-------|------------|
+| 50 – 230 | Reposo | El torque objetivo es 0 N·m y el torque estimado se mantiene estable sobre cero, lo que confirma que el offset del sensor ACS712 quedó bien calibrado. |
+| 230 – 280 | Respuesta transitoria al escalón | Al pedir 0.1 N·m, el controlador PI responde de inmediato con un leve sobretiro (llega a ~0.11 N·m y oscila una vez) y se estabiliza en menos de 2 segundos. |
+| 280 – 750 | Control con carga (eje frenado con la mano) | El PI ajusta el PWM dinámicamente para mantener el torque estimado en 0.1 N·m con error prácticamente nulo. Cerca de la muestra 640 hay una ligera variación en la fuerza aplicada con la mano, que el lazo corrige de inmediato. Este tramo demuestra que el control de torque funciona. |
+| 750 – 995 | Liberación del eje (giro en vacío) | Se retira la carga y el eje gira libre. El motor acelera y su fuerza contraelectromotriz (Back-EMF) limita la corriente que puede entrar, incluso con el PWM al 100 %. El torque se estabiliza en ~0.02 N·m, el necesario para vencer la fricción interna. Un motor de CD no puede desarrollar un torque elevado si no tiene una carga contra la cual ejercer fuerza. |
+| 995 en adelante | Apagado | La consigna regresa a 0 N·m, el PWM se corta y el torque estimado vuelve limpiamente a cero. |
+
+| Métrica | Valor |
+|---------|-------|
+| Torque objetivo de prueba | 0.1 N·m |
+| Sobretiro máximo | ~0.11 N·m (aprox. 10 %) |
+| Error en estado estable (con carga) | Prácticamente nulo |
+| Tiempo de establecimiento | Menos de 2 s |
+| Comportamiento al frenar el eje | Mantiene 0.1 N·m, corrigiendo las variaciones de la fuerza aplicada |
+| Comportamiento sin carga | Se estabiliza en ~0.02 N·m (límite por Back-EMF y fricción interna) |
+
+---
+
 ## 8. Cómo ejecutar
 
 1. Conectar el hardware según la sección 3.
