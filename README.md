@@ -84,10 +84,10 @@ PIN_SENSOR = 18
 
 | Parámetro | Valor |
 |-----------|-------|
-| Offset (mV) | _[valor]_ |
-| Sensibilidad (mV/A) | 185 |
-| Ruido (± A) antes del filtro | _[valor]_ |
-| Ruido (± A) después del filtro | _[valor]_ |
+| Offset (mV) | _[1650mV]_ |
+| Sensibilidad (mV/A) | 0.066 |
+| Ruido (± A) antes del filtro | _[0.15]_ |
+| Ruido (± A) después del filtro | _[0.02]_ |
 
 ---
 
