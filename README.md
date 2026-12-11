@@ -184,9 +184,6 @@ Un controlador **PI** compara la corriente objetivo con la corriente medida y aj
 
 
 ## 7. Resultados y gráficas
-
-Las gráficas se obtienen con Teleplot (extensión de VS Code), enviando por serial datos con el formato >nombreVariable:valor.
-
 ## 7.1 Clase 1: corriente medida y torque estimado
 
 Corriente medida y torque estimado
