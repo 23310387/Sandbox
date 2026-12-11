@@ -116,12 +116,15 @@ Kt (hoja de datos)	0.2317 N·m/A
 El sistema implementado es un controlador en lazo cerrado Proporcional-Integral (PI) de corriente de armadura, el cual regula indirectamente el torque mecánico del motor aprovechando su relación lineal con la corriente:
 
 $$\tau = K_t \cdot I$$
+```
                  ┌───────────┐   I_obj   ┌────┐  PWM  ┌────────┐   ┌───────┐
  τ_objetivo ───► │ ÷ Kt      │ ────────► │ PI │ ────► │ BTS7960│──►│ Motor │──► τ
                  └───────────┘      ▲    └────┘       └────────┘   └───┬───┘
                                     │ (−)                              │ I
                                     │        ┌────────────────┐        │
                                     └─────── │ ACS712 + filtro │ ◄─────┘
+                                             └────────────────┘
+```
                                              └────────────────┘
 ### 6.1 Funcionamiento del lazo de control (paso a paso)
 
