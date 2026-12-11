@@ -191,27 +191,7 @@ Un controlador **PI** compara la corriente objetivo con la corriente medida y aj
 
 ---
 
-## 8. Video de la demostración
-
-🎥 _[Enlace al video en Google Drive / YouTube]_
-
-
-
-## 9. Estructura del repositorio
-
-```
-3er-parcial/
-├── README.md
-├── main.py                  # programa principal (calibración + control PI)
-├── imagenes/
-│   ├── conexiones.png
-│   ├── clase1_corriente_torque.png
-│   └── clase2_objetivo_vs_estimado.png
-└── datos/                   # (opcional) datos de calibración y Kt
-```
-
-
-## 10. Cómo ejecutar
+## 8. Cómo ejecutar
 
 1. Conectar el hardware según la sección 3.
 2. Cargar `main.py` al ESP32 con MicroPython (MicroPico / Thonny / mpremote).
@@ -221,14 +201,14 @@ Un controlador **PI** compara la corriente objetivo con la corriente medida y aj
 6. Frenar el eje con la mano o con una carga para comprobar que el torque se mantiene.
 
 
-## 11. Conclusiones
+## 9. Conclusiones
 
 - _[El torque puede estimarse a partir de la corriente gracias a la relación τ = Kt·I.]_
 - _[Kt obtenido vs. hoja de datos y a qué se debe la diferencia.]_
 - _[Desempeño del control PI y limitaciones observadas.]_
 
 
-## 12. Referencias
+## 10. Referencias
 
 - Hoja de datos del ACS712: https://www.allegromicro.com/-/media/files/datasheets/acs712-datasheet.pdf
 - Teleplot para VS Code: https://marketplace.visualstudio.com/items?itemName=alexnesnes.teleplot
