@@ -106,18 +106,18 @@ _[Insertar imagen del diagrama o foto del montaje]_
 
 Con los datos de bloqueo del motor (torque y corriente con el rotor detenido), la constante de torque se aproxima como:
 
-Kt ≈ τ_bloqueo / I_bloqueo
+$$K_t \approx \frac{\tau_{bloqueo}}{I_{bloqueo}}$$
 
 Conversión de unidades: la hoja de datos da el torque en kg·cm, por lo que se convierte a N·m (1 kg·cm = 0.0980665 N·m):
 
-τ_bloqueo = 5.2 kg·cm × 0.0980665 = 0.5099 N·m
+$$\tau_{bloqueo} = 5.2\ \text{kg·cm} \times 0.0980665\ \frac{\text{N·m}}{\text{kg·cm}} = 0.5099\ \text{N·m}$$
 
 Cálculo de Kt:
 
-Kt ≈ τ_bloqueo / I_bloqueo = 5.2 kg·cm / 2.2 A = 0.5099 N·m / 2.2 A = 0.2317 N·m/A
+$$K_t \approx \frac{\tau_{bloqueo}}{I_{bloqueo}} = \frac{5.2\ \text{kg·cm}}{2.2\ \text{A}} = \frac{0.5099\ \text{N·m}}{2.2\ \text{A}} = \mathbf{0.2317}\ \frac{\text{N·m}}{\text{A}}$$
 Dato (hoja de datos del motor)	Valor
-Torque de bloqueo τ_bloqueo	5.2 kg·cm = 0.5099 N·m
-Corriente de bloqueo I_bloqueo	2.2 A
+Torque de bloqueo $\tau_{bloqueo}$	5.2 kg·cm = 0.5099 N·m
+Corriente de bloqueo $I_{bloqueo}$	2.2 A
 Kt (hoja de datos)	0.2317 N·m/A
 
 ### 5.2 Método experimental
