@@ -78,16 +78,6 @@ PIN_SENSOR = 18
 - **GPIO 34** es solo entrada y pertenece al ADC1, por lo que funciona correctamente aun con WiFi apagado.
 - **Tierras comunes:** ESP32, driver y sensores deben compartir GND.
 
-### 3.3 Diagrama de conexión
-
-_[Insertar imagen del diagrama o foto del montaje]_
-
-```
-![Diagrama de conexiones]
-```
-
----
-
 ## 4. Calibración del sensor de corriente (ACS712-05B)
 
 ### Resultados de calibración
@@ -119,41 +109,6 @@ Dato (hoja de datos del motor)	Valor
 Torque de bloqueo $\tau_{bloqueo}$	5.2 kg·cm = 0.5099 N·m
 Corriente de bloqueo $I_{bloqueo}$	2.2 A
 Kt (hoja de datos)	0.2317 N·m/A
-
-### 5.2 Método experimental
-
-Se cuelga una masa conocida `m` de un brazo de radio `r` acoplado al eje. El torque necesario para sostenerla es:
-
-```
-τ = m · g · r        (g = 9.81 m/s²)
-```
-
-Se mide la corriente `I` que el motor necesita para mantener la masa en equilibrio y se calcula `Kt = τ / I`. Se repite con varias masas para obtener un valor más confiable.
-
-| Prueba | Masa m (kg) | Radio r (m) | Torque τ = m·g·r (N·m) | Corriente I (A) | Kt = τ/I (N·m/A) |
-|:------:|:-----------:|:-----------:|:----------------------:|:---------------:|:----------------:|
-| 1 | _[ ]_ | _[ ]_ | _[ ]_ | _[ ]_ | _[ ]_ |
-| 2 | _[ ]_ | _[ ]_ | _[ ]_ | _[ ]_ | _[ ]_ |
-| 3 | _[ ]_ | _[ ]_ | _[ ]_ | _[ ]_ | _[ ]_ |
-| 4 | _[ ]_ | _[ ]_ | _[ ]_ | _[ ]_ | _[ ]_ |
-
-| Resultado | Valor |
-|-----------|-------|
-| **Kt experimental (promedio)** | _[N·m/A]_ |
-| Kt de la hoja de datos | _[N·m/A]_ |
-| Diferencia porcentual | _[%]_ |
-
-**Kt utilizado en el código:** `KT = _[valor]_` N·m/A
-
-> Posibles fuentes de diferencia: fricción interna del motor, pérdidas en el reductor, corriente en vacío, precisión del sensor y medición del radio del brazo.
-
-### 5.3 Torque estimado
-
-Con Kt ya calculado, el torque se estima directamente de la corriente filtrada:
-
-```python
-torque_est = KT * corriente
-```
 
 ---
 
