@@ -114,28 +114,80 @@ Kt (hoja de datos)	0.2317 N·m/A
 
 ## 6. Explicación del control de torque
 
-### 6.1 Idea general
+El sistema implementado es un **controlador en lazo cerrado Proporcional-Integral (PI) de corriente de armadura**. Regula el torque mecánico del motor de forma indirecta, aprovechando su relación lineal con la corriente:
 
-Como `τ = Kt · I`, **controlar el torque equivale a controlar la corriente**. El usuario introduce un torque objetivo y el sistema lo convierte a corriente objetivo:
+$$\tau = K_t \cdot I$$
 
-```
-I_objetivo = τ_objetivo / Kt
-```
+Como el torque es proporcional a la corriente, **controlar el torque equivale a controlar la corriente**.
 
-Un controlador **PI** compara la corriente objetivo con la corriente medida y ajusta el ciclo de trabajo del PWM del puente H para eliminar el error.
-
-### 6.2 Diagrama de bloques
+### 6.1 Diagrama de bloques
 
 ```
                  ┌───────────┐   I_obj   ┌────┐  PWM  ┌────────┐   ┌───────┐
  τ_objetivo ───► │ ÷ Kt      │ ────────► │ PI │ ────► │ BTS7960│──►│ Motor │──► τ
                  └───────────┘      ▲    └────┘       └────────┘   └───┬───┘
                                     │ (−)                              │ I
-                                    │        ┌──────────────┐          │
-                                    └─────── │ ACS712 + filtro│ ◄──────┘
-                                             └──────────────┘
+                                    │        ┌────────────────┐        │
+                                    └─────── │ ACS712 + filtro │ ◄─────┘
+                                             └────────────────┘
 ```
 
+### 6.2 Funcionamiento del lazo de control (paso a paso)
+
+Cada **40 ms** ($T_s = 0.04\ \text{s}$), el ESP32 ejecuta cinco etapas secuenciales:
+
+1. **Conversión de referencia (torque a corriente).** El usuario fija un torque deseado en N·m y el controlador lo traduce a la corriente necesaria mediante la constante de torque del motor:
+
+   $$I_{objetivo} = \frac{\tau_{objetivo}}{K_t}$$
+
+2. **Retroalimentación y filtrado.** El sensor ACS712 entrega un voltaje proporcional a la corriente real del motor. El código promedia **120 lecturas** del ADC, resta el voltaje de reposo ($V_{cero}$) y aplica un **filtro pasa-bajas exponencial**, obteniendo una corriente limpia ($I_{medida}$) sin el ruido de conmutación del puente H.
+
+3. **Cálculo del error.** Se compara la corriente deseada contra la medida en ese instante:
+
+   $$e(k) = I_{objetivo} - I_{medida}(k)$$
+
+4. **Ley de control PI.** El algoritmo calcula el ciclo de trabajo del PWM (de −100 % a +100 %) sumando dos acciones:
+
+   $$u(k) = \underbrace{K_p \cdot e(k)}_{\text{proporcional}} + \underbrace{K_i \sum e(k) \cdot T_s}_{\text{integral}}$$
+
+   - **Acción proporcional ($K_p \cdot e$):** reacciona de inmediato al tamaño del error actual. Si se frena el eje de golpe, ajusta el PWM al instante.
+   - **Acción integral ($K_i \sum e \cdot T_s$):** acumula el error a lo largo del tiempo para eliminar el error en estado estacionario, de modo que el torque estimado alcance exactamente el torque objetivo. Incluye **saturación (anti-windup)**: el acumulador se limita para que no exceda el 100 %.
+
+5. **Actuación (puente H).** La señal de control modula un PWM a **20 kHz** en el pin `RPWM` o `LPWM`, según el signo del torque pedido, variando el voltaje promedio aplicado al motor.
+
+### 6.3 Parámetros del control
+
+| Parámetro | Valor |
+|-----------|-------|
+| Periodo del lazo $T_s$ | 40 ms |
+| Lecturas del ADC promediadas | 120 |
+| Frecuencia del PWM | 20 kHz |
+| Constante de torque $K_t$ | _[valor usado en el código]_ N·m/A |
+| Ganancia proporcional $K_p$ | _[valor]_ |
+| Ganancia integral $K_i$ | _[valor]_ |
+| Coeficiente del filtro exponencial $\alpha$ | _[valor]_ |
+| Límite del PWM (anti-windup) | ±100 % |
+
+### 6.4 ¿Por qué un control PI y no un PID?
+
+En lazos de control de corriente o torque normalmente se omite el término derivativo ($K_d$) por dos razones:
+
+- **Dinámica eléctrica rápida.** La constante de tiempo eléctrica del motor ($L/R$) es muy pequeña, del orden de milisegundos, por lo que la corriente responde casi instantáneamente a los cambios de voltaje y no se necesita predicción derivativa.
+- **Sensibilidad al ruido.** La derivada amplifica cualquier variación brusca de alta frecuencia. Como la lectura del ACS712 conserva ruido residual de la conmutación PWM, un término $K_d$ provocaría vibraciones e inestabilidad en el motor.
+
+### 6.5 Principio físico de la compensación
+
+El voltaje en un motor de CD cumple la ecuación:
+
+$$V_{aplicado} = I \cdot R + K_e \cdot \omega$$
+
+donde $K_e \cdot \omega$ es la **fuerza contraelectromotriz (Back-EMF)**, proporcional a la velocidad de giro $\omega$.
+
+Cuando se frena el eje con la mano, la velocidad cae y la Back-EMF disminuye. Con un PWM fijo, la corriente se dispararía y el torque aumentaría sin control. El controlador PI detecta ese incremento en la corriente medida y **reduce automáticamente el ciclo de trabajo del PWM** para compensar la caída de velocidad, manteniendo la corriente (y por tanto el torque aplicado sobre la mano) constante.
+
+El efecto contrario se observa al liberar el eje: el motor acelera, la Back-EMF crece y limita la corriente que puede entrar, por lo que el torque cae a un valor mínimo (el necesario para vencer la fricción interna), como se aprecia en la gráfica de la sección 7.2.
+
+---
 
 
 ## 7. Resultados y gráficas
