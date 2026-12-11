@@ -183,17 +183,21 @@ Un controlador **PI** compara la corriente objetivo con la corriente medida y aj
 
 
 
-## 7. Resultados y gráficas
+7. Resultados y gráficas
 
+Las gráficas se obtienen con Teleplot (extensión de VS Code), enviando por serial datos con el formato >nombreVariable:valor.
 
+7.1 Clase 1: corriente medida y torque estimado
 
-| Métrica | Valor |
-|---------|-------|
-| Torque objetivo de prueba | _[N·m]_ |
-| Error en estado estable | _[%]_ |
-| Tiempo de establecimiento | _[s]_ |
-| Comportamiento al frenar el eje | _[descripción]_ |
+Corriente medida y torque estimado
+<img width="1600" height="254" alt="image" src="https://github.com/user-attachments/assets/23183fad-b089-4565-80ee-e159684b4fb5" />
 
+Línea azul: corriente medida (A).
+Línea roja: torque estimado (N·m), calculado como $\tau = K_t \cdot I$.
+
+Con el motor girando libre, la corriente se mantiene muy baja (cercana a 0.05 A) y el torque estimado es casi cero. Al frenar el eje, la corriente sube de forma notoria (hasta alrededor de 0.55–0.6 A) y el torque estimado sube con ella, hasta alrededor de 0.13 N·m. Al soltar el eje, ambas señales regresan a su valor de reposo. Se aprecian dos eventos de frenado (aprox. entre las muestras 75–230 y 365–480).
+
+Esto confirma la relación del proyecto: al aumentar la corriente, aumenta el torque. La curva roja tiene la misma forma que la azul, escalada por $K_t$.
 ---
 
 ## 8. Cómo ejecutar
